@@ -363,21 +363,27 @@ def run_refresh(fetcher: Callable[[], dict] | None = None,
         # 5) publish (포인터 마지막)
         store.publish(cache_version, artifacts, status)
 
-        # 6) telegram (실패해도 refresh 성공 유지)
+        # 6) telegram LLM data pack (실패해도 refresh 성공 유지)
         if notify:
             batch = now.strftime("%Y-%m-%d %H:%M KST")
+            credit_pack = credit_result.to_quality_dict() if credit_result is not None else None
             msg = (tg.build_partial(
                        cache_version, matrix, snap, failed, stale,
-                       axes=axes, readings=reading_dicts, aux_df=aux_matrix,
-                       credit_episode=(credit_result.to_quality_dict() if credit_result is not None else None),
+                       aux_df=aux_matrix,
+                       credit_episode=credit_pack,
                        rate_composition=rate_summary,
+                       frames=out["frames"],
+                       decision_diff=decision_diff,
+                       batch_kst=batch,
                    )
                    if stale else
                    tg.build_success(
                        batch, cache_version, matrix, snap, stale,
-                       axes=axes, readings=reading_dicts, aux_df=aux_matrix,
-                       credit_episode=(credit_result.to_quality_dict() if credit_result is not None else None),
+                       aux_df=aux_matrix,
+                       credit_episode=credit_pack,
                        rate_composition=rate_summary,
+                       frames=out["frames"],
+                       decision_diff=decision_diff,
                    ))
             sent = tg.send(msg)
             status["telegram_sent"] = sent

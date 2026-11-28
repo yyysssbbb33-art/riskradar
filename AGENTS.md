@@ -26,9 +26,30 @@ It is not:
 - a daily-news dashboard,
 - a system that should infer precise causal relationships from a few indicators.
 
-The current Python implementation is the source of truth for collection, transformations, state rules, credit episodes, cache publication, decision history, and Telegram behavior.
+The current Python implementation is the source of truth for collection, transformations, state rules, credit episodes, cache publication, decision history, and Telegram data-pack behavior.
 
 The user is the primary target user. Optimize for his real use pattern rather than for a generic first-time audience.
+
+### Telegram / LLM boundary (v0.9.0)
+
+Telegram is a **structured data export for an external LLM project**, not a narrative market-analysis surface.
+
+Keep in Telegram:
+- deterministic values and observation dates,
+- short/medium lookback changes,
+- historical-position fields already computed by RiskRadar,
+- machine state / credit-episode features,
+- data freshness and collection status,
+- structured previous-snapshot transitions,
+- the single fixed copy prompt: `위 데이터를 RiskRadar 프로젝트 지침에 따라 분석해 주세요.`
+
+Do not add back:
+- axis prose summaries,
+- combo-rule narrative interpretation,
+- editorial "what matters today" ranking,
+- duplicated explanatory paragraphs.
+
+RiskRadar should calculate numbers and deterministic features; the external LLM should produce the final market interpretation.
 
 ---
 
@@ -338,33 +359,16 @@ Before completion:
 
 ---
 
-## 12. Immediate next product task
+## 12. Current next product task
 
-Do not code immediately.
+The approved v0.9.0 direction is to make Telegram a copy-ready LLM data pack.
 
-First inspect the current implementation of the first tab, especially:
+When changing Telegram:
+- prioritize objective data density over prose,
+- preserve observation dates and freshness,
+- keep machine states as features rather than final conclusions,
+- preserve the fixed short LLM copy prompt,
+- do not reintroduce narrative interpretation into the Telegram builder,
+- validate the 3900-character behavior without raw mid-line truncation.
 
-- top three domain cards,
-- `오늘의 해석` or equivalent summary area,
-- `현재 추세`,
-- `왜 이렇게 봤나`,
-- related CSS,
-- related tests.
-
-Then propose:
-
-1. what should remain,
-2. what is redundant,
-3. what should be merged,
-4. what should move,
-5. what should be renamed,
-6. a mobile-first first-tab layout.
-
-The leading product direction is:
-
-- overview/status first,
-- table/card first,
-- 1–2 sentences only for cross-indicator relationships,
-- no daily-priority editorial dashboard.
-
-Wait for user approval before implementing the first-tab redesign.
+Web interpretation cleanup is a separate follow-up. Do not silently remove web views or protected analytical engines as part of Telegram-only work.

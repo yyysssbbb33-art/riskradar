@@ -6,11 +6,26 @@ app_port: 7860
 pinned: false
 ---
 
-# RiskRadar v0.8.5 — 미국 시장 흐름 신호판
+# RiskRadar v0.9.0 — 미국 시장 흐름 신호판
 
 RiskRadar는 미국 시장의 **주식시장 변동성·기업 신용·경기 흐름·금리 움직임**을 따로 보고, 서로 같이 움직이는 범위와 아직 남아 있는 변화를 설명하는 읽기 전용 대시보드입니다.
 
 단일 위험점수, `안전/위험` 최상위 라벨, 매수·매도 권고, 근거 없는 침체확률을 만들지 않습니다. 결과가 엇갈리면 하나의 결론으로 억지로 합치지 않습니다.
+
+## v0.9.0 Telegram LLM 데이터팩 전환
+
+v0.9.0은 RiskRadar가 Telegram 안에서 시장을 길게 해석하는 역할을 줄이고, 외부 LLM이 분석하기 좋은 **구조화 데이터팩**을 보내도록 바꿉니다.
+
+- Telegram의 3축 요약·조합 해석·중복 외부참고 문장을 제거
+- 핵심 지표에 최신값, 실제 1/5관측 변화, 20/60관측 변화, 과거 위치, machine state, 관측일을 함께 전송
+- BBB/A/CP, HY-BBB, NFCI/STLFSI의 수치·방향·과거 위치·데이터 상태를 전송
+- 신용 episode의 노드 state, strength, baseline, peak, residual, onset/confirmed 시점을 machine feature로 전송
+- 30Y 명목/실질/명목-실질 차이와 20/60관측 변화, 장단기 곡선 변화 코드를 숫자로 전송
+- 직전 권위 snapshot 대비 state transition을 구조화해서 전송
+- 메시지 마지막에 `위 데이터를 RiskRadar 프로젝트 지침에 따라 분석해 주세요.`를 고정
+- Telegram 길이 제한을 넘길 때 문장 중간을 자르지 않고 낮은 우선순위 섹션부터 통째로 축약
+
+수집, FRED 매핑, threshold, 핵심 상태 규칙, 신용 episode 전이, 30Y 계산, 캐시·ledger semantics는 변경하지 않습니다. 웹 대시보드의 기존 해석 화면도 이번 변경에서는 유지합니다.
 
 ## v0.8.5 신용·금리 깊이 복원 및 지표별 상세 가이드 복원
 
@@ -349,19 +364,19 @@ HY의 기존 5년·10년 위치가 관측치 개수만으로 계산되던 문제
 
 ## Telegram
 
-정상·부분성공 알림은 **결과를 먼저 전부 보여준 뒤 해석**합니다.
+정상·부분성공 알림은 더 이상 자체 시장 해석 리포트를 만들지 않고 **LLM 분석용 구조화 데이터팩**을 보냅니다.
 
-1. 핵심 6개 수치: 최신값 · 약 1개월 · 약 3개월 · 상태
-2. HY-BBB 렌즈: 현재 차이 · 약 1개월 변화 · 집중도 해석
-3. 30년 미국 국채금리 변화 나눠보기: 전체 금리 / 물가 영향을 뺀 금리 / 두 금리의 차이, 장·단기 금리 움직임, 10년 장기채 추가 보상 참고
-4. 신용·단기자금 확인 지표: BBB · A · CP
-5. 외부 참고 2개: 최신값 · 약 1개월 · 현재 위치
-6. 기업 신용 범위·지속: 에피소드 상태 · 범위 · 노드 상태 · VIX 맥락
-7. 3개 영역
-8. 눈에 띄는 조합과 현재 해석
-9. 외부 참고 요약
+1. 데이터 품질: 생성 시각, cache version, 공통 기준일, stale/실패 여부
+2. 시장·경기: VIX, 10Y-3M의 최신값·1/5/20/60관측 변화·과거 위치·machine state
+3. 기업 신용: HY OAS, BBB OAS, A OAS, CP Spread, HY-BBB
+4. 신용 machine feature: episode와 HY/BBB/A/CP 노드의 state·strength·baseline·peak·residual·시점
+5. 금리: 2Y, 30Y, 실질 10Y, 10Y Breakeven, 10Y Term Premium
+6. 30Y 구성: 30Y 명목·실질·명목-실질 차이의 현재값과 20/60관측 변화, 장단기 곡선 변화
+7. 금융여건 참고: NFCI, STLFSI
+8. 직전 권위 snapshot 대비 machine state 변화
+9. 고정 LLM 호출문: `위 데이터를 RiskRadar 프로젝트 지침에 따라 분석해 주세요.`
 
-정상 알림에는 캐시 버전·배치 시각 같은 운영 메타데이터를 넣지 않습니다.
+Telegram은 `axes`나 `readings`의 고정 해석문을 출력하지 않습니다. 숫자 계산과 machine feature는 RiskRadar가 담당하고 최종 시장 해석은 사용자가 선택한 LLM 프로젝트에서 수행하는 구조입니다.
 
 ## 화면 탭
 
@@ -383,7 +398,7 @@ cron-job.org 수동 호출 또는 main의 version.py 변경
   → FRED 핵심 6개 + 확인/외부/호환 지표 수집
   → 상태·3개 영역·조합·기업 신용 범위·지속 계산
   → HF Dataset versioned cache 저장
-  → Telegram 알림
+  → Telegram LLM 데이터팩
 
 HF Space
   → HF Dataset의 최신 active cache를 읽기

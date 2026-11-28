@@ -89,7 +89,7 @@ def test_telegram_messages_build(tmp_path):
     from riskradar import pipeline
     snap = pipeline.compute_all(rb)["synced"]
     ok = tg.build_success("2026-07-03 08:30 KST", "cv", arts["signal_matrix"], snap, [])
-    assert "RiskRadar 업데이트 완료" in ok
+    assert "RiskRadar LLM DATA PACK" in ok
     part = tg.build_partial("cv", arts["signal_matrix"], snap, ["HYOAS"], ["HYOAS"])
     assert "부분 업데이트" in part and "HYOAS" in part
     fail = tg.build_failure("build", "ValueError: x")
