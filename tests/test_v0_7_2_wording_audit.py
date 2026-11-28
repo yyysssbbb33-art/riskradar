@@ -43,15 +43,15 @@ def test_rate_panel_uses_plain_language_instead_of_formula_and_design_jargon():
         assert banned not in text
 
 
-def test_telegram_rate_block_is_readable_without_equation_or_bp_jargon():
+def test_telegram_rate_block_is_structured_without_narrative_interpretation():
     text = "\n".join(TG._rate_composition_lines(_rate_summary()))
-    assert "전체 금리: 0.20%p 상승" in text
-    assert "물가 영향을 뺀 금리: 0.08%p 상승" in text
-    assert "일반 국채와 물가연동국채의 금리 차이: 0.12%p 확대" in text
-    assert "10년 국채를 오래 보유할 때 시장이 요구하는 추가 보상(모형 추정)은 최근 약 1개월 0.03%p 낮아졌습니다" in text
+    assert "30Y Δ20obs | nominal=+0.20%p | real30=+0.08%p | gap=+0.12%p" in text
+    assert "30Y Δ60obs | nominal=+0.35%p | real30=+0.18%p | gap=+0.17%p" in text
+    assert "전체 금리:" not in text
+    assert "물가 영향을 뺀 금리:" not in text
+    assert "시장에 요구하는 추가 보상" not in text
     for banned in ("30Y 명목", "30Y 실질", "물가보상 proxy", "별도 맥락", "Term Premium 별도"):
         assert banned not in text
-
 
 def test_credit_timeline_uses_plain_change_record_wording():
     data = {

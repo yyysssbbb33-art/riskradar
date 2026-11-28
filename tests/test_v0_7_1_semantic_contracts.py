@@ -59,7 +59,8 @@ def test_ui_and_telegram_share_same_rate_summary_values():
         assert token in ui
         assert token in tg
     assert "물가 기대뿐 아니라 물가 위험과 채권 수요·공급 영향도" in ui
-    assert "물가 기대뿐 아니라 물가 위험과 채권 수요·공급 영향도" in tg
+    # v0.9.0 Telegram is a data pack, so explanatory prose stays in the web UI.
+    assert "물가 기대뿐 아니라 물가 위험과 채권 수요·공급 영향도" not in tg
 
 
 def test_rate_composition_copy_does_not_add_causal_gloss():

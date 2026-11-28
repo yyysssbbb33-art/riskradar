@@ -155,7 +155,7 @@ def test_telegram_data_pack_keeps_numeric_results_and_removes_narrative_interpre
     assert "HY OAS | 3.45%p" in text
     assert "30Y | 4.72%" in text
     assert "30Y composition | nominal=4.72% | real30=2.10% | nominal-real=2.62%p" in text
-    assert "30Y Δ20obs bp | nominal=24.0 | real30=15.0 | gap=9.0" in text
+    assert "30Y Δ20obs | nominal=+0.24%p | real30=+0.15%p | gap=+0.09%p" in text
     assert "BBB OAS | 1.32%p | Δ1m=+0.14%p" in text
     assert "A OAS | 0.84%p | Δ1m=+0.03%p" in text
     assert "CP Spread | 0.46%p | Δ1m=+0.11%p" in text

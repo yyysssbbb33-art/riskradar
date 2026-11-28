@@ -78,6 +78,16 @@ def _plain_number(value: Any, digits: int = 1) -> str:
         return str(value)
 
 
+def _bp_change(value: Any) -> str:
+    """bp change -> signed percentage-point text for copyable LLM input."""
+    if _is_missing(value):
+        return "NA"
+    try:
+        return f"{float(value) / 100.0:+.2f}%p"
+    except (TypeError, ValueError):
+        return "NA"
+
+
 def _json_scalar(value: Any) -> str:
     if isinstance(value, dict):
         keys = ("state_code", "state_label", "state", "label", "direction", "drop_flag", "participant")
@@ -208,7 +218,7 @@ def _credit_machine_lines(credit_episode: dict | None) -> list[str]:
 def _rate_composition_lines(rate_composition: dict | None) -> list[str]:
     s = rate_composition or {}
     if s.get("status") != "ok":
-        return ["• 30Y composition | NA"]
+        return ["• 30Y composition | 확인 불가"]
     latest = s.get("latest") or {}
     p20 = s.get("primary") or {}
     p60 = s.get("context") or {}
@@ -221,14 +231,14 @@ def _rate_composition_lines(rate_composition: dict | None) -> list[str]:
             f" | obs={s.get('observation_date', 'NA')}"
         ),
         (
-            f"• 30Y Δ20obs bp | nominal={_plain_number(p20.get('DGS30_change_bp'), 1)}"
-            f" | real30={_plain_number(p20.get('DFII30_change_bp'), 1)}"
-            f" | gap={_plain_number(p20.get('INFLCOMP30_change_bp'), 1)}"
+            f"• 30Y Δ20obs | nominal={_bp_change(p20.get('DGS30_change_bp'))}"
+            f" | real30={_bp_change(p20.get('DFII30_change_bp'))}"
+            f" | gap={_bp_change(p20.get('INFLCOMP30_change_bp'))}"
         ),
         (
-            f"• 30Y Δ60obs bp | nominal={_plain_number(p60.get('DGS30_change_bp'), 1)}"
-            f" | real30={_plain_number(p60.get('DFII30_change_bp'), 1)}"
-            f" | gap={_plain_number(p60.get('INFLCOMP30_change_bp'), 1)}"
+            f"• 30Y Δ60obs | nominal={_bp_change(p60.get('DGS30_change_bp'))}"
+            f" | real30={_bp_change(p60.get('DFII30_change_bp'))}"
+            f" | gap={_bp_change(p60.get('INFLCOMP30_change_bp'))}"
         ),
         (
             f"• curve20obs | DGS30={_plain_number(curve.get('DGS30_change_bp'), 1)}bp"
@@ -411,7 +421,7 @@ def build_partial(
 ) -> str:
     del axes, readings
     return _build_data_pack(
-        "⚠️ RiskRadar LLM DATA PACK · PARTIAL",
+        "⚠️ RiskRadar LLM DATA PACK · 부분 업데이트(PARTIAL)",
         matrix,
         synced,
         batch_kst=batch_kst,
