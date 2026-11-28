@@ -121,13 +121,13 @@ def test_main_user_surfaces_do_not_restore_old_vocabulary():
         assert phrase not in text, phrase
 
 
-def test_telegram_uses_same_direction_and_reference_language_as_web():
+def test_telegram_keeps_llm_data_pack_boundary_instead_of_web_interpretation_copy():
     source = (Path(__file__).parents[1] / "src" / "riskradar" / "telegram_client.py").read_text(encoding="utf-8")
-    assert '"상승": "상승"' in source
-    assert '"하락": "하락"' in source
-    assert 'return "중간 구간"' in source
-    assert "과거 기준 금융여건이 빡빡한 쪽" in source
-    assert "과거 기준 시장 스트레스가 높은 쪽" in source
+    assert 'LLM_COPY_PROMPT = "위 데이터를 RiskRadar 프로젝트 지침에 따라 분석해 주세요."' in source
+    assert "del axes, readings" in source
+    assert "[금융여건 / 외부참고]" in source
+    assert "눈에 띄는 조합과 해석" not in source
+    assert "과거 기준 금융여건이 빡빡한 쪽" not in source
 
 
 def test_combo_check_results_reuse_central_user_copy():

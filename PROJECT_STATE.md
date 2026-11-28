@@ -2,7 +2,7 @@
 
 ## 1. Baseline
 
-Current completed baseline: **v0.8.1**
+Current completed baseline: **v0.9.0**
 
 The v0.8.1 release was validated with:
 
@@ -22,7 +22,7 @@ The current repository must still be inspected before assuming it exactly matche
 
 RiskRadar is a macro and corporate-credit risk monitoring system.
 
-It collects data, computes state and change logic, stores versioned cache data, records decision snapshots and a permanent decision ledger, renders a Gradio dashboard, and can send Telegram summaries.
+It collects data, computes state and change logic, stores versioned cache data, records decision snapshots and a permanent decision ledger, renders a Gradio dashboard, and sends a structured Telegram data pack for external LLM analysis.
 
 The tool is designed to help the user understand:
 
@@ -106,6 +106,14 @@ The ledger is intentionally outside ordinary version pruning.
 - dedicated rate tab,
 - date-select comparison,
 - card/table-first information structure.
+
+### v0.9.0
+
+- Telegram narrative interpretation removed.
+- Telegram now exports a copy-ready structured LLM data pack.
+- Core 1/5/20/60-observation changes, historical positions, machine states, credit episode internals, 30Y composition, data quality, and previous-snapshot transitions are included when available.
+- A single fixed LLM copy prompt is appended.
+- Collection, thresholds, state transitions, cache/ledger semantics, and the existing web UI remain unchanged.
 
 ### v0.8.1
 
@@ -204,45 +212,24 @@ Contains methodology/reference explanations and broader indicators such as NFCI/
 
 ## 7. Latest accepted product direction
 
-This is the most important current context.
+The current approved direction is to separate **deterministic market-data production** from **LLM interpretation**.
 
-RiskRadar should **not** be optimized mainly as a daily dashboard.
+RiskRadar should:
+- collect and validate the market data,
+- compute deterministic changes, percentiles, states, credit-episode features, and rate composition,
+- expose freshness and failure status,
+- send a dense but copyable Telegram data pack.
 
-The user may return after several days or weeks.
+Telegram should not:
+- write a long market report,
+- repeat the same signal in multiple prose sections,
+- choose a single causal story from combo rules,
+- act as the final analyst.
 
-The first screen should help him rebuild the current market picture quickly.
+The external LLM project is responsible for the concise final interpretation. The Telegram payload ends with one fixed instruction:
+`위 데이터를 RiskRadar 프로젝트 지침에 따라 분석해 주세요.`
 
-The core questions are:
-
-1. 지금 어떤 상태인가?
-2. 최근 어떤 방향으로 움직였나?
-3. 왜 이런 상태인가?
-
-### Accepted
-
-- Reconsider `오늘` as an overview/status concept.
-- `현황` is the leading naming candidate.
-- Table/card first.
-- Prose second.
-- Prose should explain relationships not visible from the table.
-- The first screen should prioritize state recovery over "what changed today".
-
-### Explicitly rejected
-
-- A daily-priority dashboard.
-- A new `오늘 무엇을 볼 것인가` editorial ranking layer.
-- Making `새로 달라진 점` the organizing center of the first screen.
-
-### Not yet decided
-
-- final first-tab name,
-- final block order,
-- whether top three domain cards remain or are replaced by an overview matrix,
-- whether mini charts should be added,
-- whether `현재 추세` remains as an independent block,
-- the final form of `오늘의 해석`.
-
-Do not treat any of these unresolved items as approved implementation.
+The web dashboard is unchanged in v0.9.0. Removing or simplifying its interpretation layers is a separate follow-up and must be treated as a distinct scope.
 
 ---
 
@@ -429,29 +416,13 @@ Do not claim cleanup is complete.
 
 ## 14. Immediate next task for Codex
 
-The next Codex task should be analysis-first.
+Validate the v0.9.0 Telegram data-pack contract before expanding scope:
 
-Do not edit files immediately.
+1. verify full pytest,
+2. verify Gradio smoke,
+3. verify a representative success and partial Telegram payload,
+4. confirm no axes/readings prose leaks into Telegram,
+5. confirm the fixed LLM copy prompt survives length compaction,
+6. confirm protected collection/state/credit/rate/cache logic is unchanged.
 
-Inspect:
-
-- current first-tab render path,
-- top three domain cards,
-- current `오늘의 해석` implementation,
-- `현재 추세`,
-- `왜 이렇게 봤나`,
-- CSS classes,
-- relevant tests.
-
-Then report:
-
-1. current structure,
-2. redundant blocks,
-3. blocks that should remain,
-4. merge/remove candidates,
-5. proposed first-screen structure,
-6. mobile-first layout,
-7. files likely to change,
-8. expected test impact.
-
-The user will approve or reject the design before implementation.
+After that, web interpretation cleanup may be reviewed separately if the user requests it.

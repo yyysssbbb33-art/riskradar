@@ -1,3 +1,14 @@
+# v0.9.0
+
+- Telegram을 자체 해석 리포트에서 외부 LLM용 구조화 데이터팩으로 전환.
+- 핵심 6개에 최신값·1/5/20/60관측 변화·과거 위치·machine state·관측일을 포함.
+- BBB/A/CP, HY-BBB, NFCI/STLFSI, 신용 episode 내부 feature, 30Y 동일 만기 구성과 장단기 곡선 수치를 함께 전송.
+- 기존 3축 요약·조합 해석·중복 외부 참고 문장을 Telegram 출력에서 제거하고 axes/readings 입력은 무시.
+- 직전 권위 snapshot 대비 machine state transition을 구조화해 포함.
+- 메시지 끝에 LLM 프로젝트용 고정 호출문을 추가.
+- 3900자 초과 시 단순 문자열 절단 대신 낮은 우선순위 섹션부터 통째로 축약하도록 변경.
+- 수집·threshold·상태 규칙·신용 episode 전이·30Y 계산·캐시·decision ledger semantics는 변경하지 않음.
+
 # v0.8.5
 
 - v0.8.4 기본 화면과 분석 로직을 유지하면서 지표별 상세 아코디언에 깊이 설명 가이드를 복원.

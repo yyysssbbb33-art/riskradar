@@ -112,7 +112,7 @@ def test_relationship_guide_covers_credit_ladder_cp_and_external_references():
     assert "STLFSI" in text
 
 
-def test_telegram_shows_all_results_then_interpretation():
+def test_telegram_data_pack_keeps_numeric_results_and_removes_narrative_interpretation():
     axes = {
         "changed_count": 2,
         "vol_credit": {"state": "B"},
@@ -120,57 +120,51 @@ def test_telegram_shows_all_results_then_interpretation():
         "rate": {"result": "혼합 방향"},
     }
     readings = [{
-        "label": "30년 금리 상승 · 2년 금리 하락",
-        "explanations": [
-            {"id": "long_end", "text": "장기금리 쪽 요인이 단기 기준금리 예상보다 더 강하게 움직인다는 설명"},
-            {"id": "growth", "text": "경기 둔화 우려가 커졌다는 설명"},
-        ],
-        "supported_ids": ["long_end"],
-        "weakened_ids": [],
-        "uncertainty": "추가 확인 필요",
+        "label": "SHOULD_NOT_APPEAR",
+        "explanations": [{"id": "x", "text": "SHOULD_NOT_APPEAR"}],
+        "supported_ids": ["x"],
     }]
     rate_composition = {
         "status": "ok",
+        "observation_date": "2026-07-03",
+        "latest": {"DGS30": 4.72, "DFII30": 2.10, "INFLCOMP30": 2.62},
         "primary": {
             "DGS30_change_bp": 24.0,
             "DFII30_change_bp": 15.0,
             "INFLCOMP30_change_bp": 9.0,
         },
-        "curve": {
-            "text": "장기금리는 오르고 단기금리는 내려 곡선이 가팔라졌습니다(장·단기 엇갈림)."
+        "context": {
+            "DGS30_change_bp": 41.0,
+            "DFII30_change_bp": 29.0,
+            "INFLCOMP30_change_bp": 12.0,
         },
-        "term_premium": {"status": "ok", "change_1m_bp": 6.0, "direction": "상승"},
+        "curve": {
+            "DGS30_change_bp": 24.0,
+            "DGS2_change_bp": -31.0,
+            "slope_change_bp": 55.0,
+            "code": "long_up_short_down",
+        },
     }
     text = TG.build_success(
         "2026-07-06 08:30 KST", "cv", _matrix(), {"synced_date": "2026-07-03"}, [],
         axes=axes, readings=readings, aux_df=_aux_df(), rate_composition=rate_composition,
     )
 
-    # 핵심 6개: 값 + 1개월/3개월 변화
-    assert "VIX: 18.4 · +2.1포인트 / -0.4포인트" in text
-    assert "HY OAS: 3.45%p · +0.12%p / +0.28%p" in text
-    assert "30Y: 4.72% · +0.24%p / +0.41%p" in text
-
-    # 30년 금리 변화는 수식 대신 쉬운 문장으로 보여준다.
-    assert "30년 미국 국채금리 · 최근 약 1개월" in text
-    assert "전체 금리: 0.24%p 상승" in text
-    assert "물가 영향을 뺀 금리: 0.15%p 상승" in text
-    assert "일반 국채와 물가연동국채의 금리 차이: 0.09%p 확대" in text
-    assert "10년 일반·물가연동 국채금리 차이" in text
-    assert text.count("10년 국채를 오래 보유할 때 시장이 요구하는 추가 보상(모형 추정)") == 1
-    assert "BBB OAS: 1.32%p · +0.14%p" in text
-    assert "A OAS: 0.84%p · +0.03%p" in text
-    assert "CP Spread: 0.46%p · +0.11%p" in text
-    assert "NFCI: -0.18 · +0.12" in text
-    assert "STLFSI: -0.31 · -0.08" in text
-
-    # 결과 뒤에 영역과 조합 해석
-    assert text.index("핵심 지표") < text.index("여러 지표를 같이 보면")
-    assert "현재 3개 영역 중 2개" in text
-    assert "눈에 띄는 조합과 해석" in text
-    assert "장기금리 쪽 요인이 단기 기준금리 예상보다 더 강하게 움직인다는 설명" in text
-    assert len(text) <= 3900
-
+    assert "VIX: 18.4" not in text  # old prose/report formatting is gone
+    assert "VIX | 18.4" in text
+    assert "HY OAS | 3.45%p" in text
+    assert "30Y | 4.72%" in text
+    assert "30Y composition | nominal=4.72% | real30=2.10% | nominal-real=2.62%p" in text
+    assert "30Y Δ20obs | nominal=+0.24%p | real30=+0.15%p | gap=+0.09%p" in text
+    assert "BBB OAS | 1.32%p | Δ1m=+0.14%p" in text
+    assert "A OAS | 0.84%p | Δ1m=+0.03%p" in text
+    assert "CP Spread | 0.46%p | Δ1m=+0.11%p" in text
+    assert "NFCI | -0.18 | Δ1m=+0.12" in text
+    assert "STLFSI | -0.31 | Δ1m=-0.08" in text
+    assert "SHOULD_NOT_APPEAR" not in text
+    assert "눈에 띄는 조합과 해석" not in text
+    assert text.endswith(TG.LLM_COPY_PROMPT)
+    assert len(text) <= TG.TELEGRAM_TEXT_LIMIT
 
 def test_plain_language_does_not_mangle_new_user_terms():
     text = plain_language(get_aux_interpretation_card("BBBOAS") + get_aux_interpretation_card("CPSPREAD"))

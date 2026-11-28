@@ -334,10 +334,11 @@ def test_telegram_keeps_results_before_credit_range_and_interpretation():
         "2026-07-06 08:30 KST", "cv", matrix, {"synced_date": "2026-07-03"}, [],
         axes=axes, readings=[], aux_df=aux_df, credit_episode=credit,
     )
-    assert "투기등급-투자등급 경계 차이: 2.13%p · 약 1개월 +0.08%p" in text
-    assert "기업 신용" in text
-    assert "신용등급 낮은 기업과 투자등급 경계 기업이 참여" in text
-    assert text.index("핵심 지표") < text.index("기업 신용")
-    assert text.index("기업 신용") < text.index("여러 지표를 같이 보면")
-    assert "신용등급 높은 기업의 추가금리" not in text
-    assert len(text) <= 3900
+    assert "HY-BBB | 2.13%p | Δ20obs=+0.08%p" in text
+    assert "[기업 신용]" in text
+    assert "[신용 MACHINE FEATURES]" in text
+    assert "신용등급 낮은 기업과 투자등급 경계 기업이 참여" not in text
+    assert "여러 지표를 같이 보면" not in text
+    assert "눈에 띄는 조합과 해석" not in text
+    assert text.endswith(TG.LLM_COPY_PROMPT)
+    assert len(text) <= TG.TELEGRAM_TEXT_LIMIT

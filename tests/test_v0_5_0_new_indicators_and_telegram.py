@@ -125,7 +125,7 @@ def test_today_view_groups_new_indicators_by_question():
     assert "RiskRadar 해석 엔진에 넣지 않고" in md
 
 
-def test_telegram_summarizes_axes_instead_of_listing_six_rows():
+def test_telegram_outputs_llm_data_pack_without_old_interpretation_layer():
     matrix = pd.DataFrame([
         {"key": "VIX", "state_code": "calm", "state_label": "calm", "drop_flag": False},
         {"key": "HYOAS", "state_code": "neutral", "state_label": "neutral", "drop_flag": False},
@@ -136,13 +136,15 @@ def test_telegram_summarizes_axes_instead_of_listing_six_rows():
         "cycle": {"state": "re_normalizing", "label": ""},
         "rate": {"result": "혼합 방향"},
     }
-    readings = [{"label": "30년물 상승 · 2년물 하락"}]
+    readings = [{"label": "SHOULD_NOT_APPEAR"}]
     text = TG.build_success(
         "2026-07-06 08:30 KST", "cv", matrix, {"synced_date": "2026-07-03"}, [],
         axes=axes, readings=readings, aux_df=_aux_df_for_view(),
     )
-    assert "현재 3개 영역 중 2개" in text
-    assert "주식시장 쪽만 움직임" in text
-    assert "눈에 띄는 조합" in text
-    assert "회사채 등급 차이" in text and "외부 참고" in text
-    assert "캐시:" not in text
+    assert "RiskRadar LLM DATA PACK" in text
+    assert "[기업 신용]" in text and "BBB OAS" in text
+    assert "[금융여건 / 외부참고]" in text and "NFCI" in text
+    assert TG.LLM_COPY_PROMPT in text
+    assert "SHOULD_NOT_APPEAR" not in text
+    assert "여러 지표를 같이 보면" not in text
+    assert "눈에 띄는 조합과 해석" not in text
