@@ -317,8 +317,7 @@ def _build_data_pack(
         "[LLM 분석]",
         LLM_COPY_PROMPT,
     ]
-    text = "
-".join(lines)
+    text = "\n".join(lines)
     if len(text) <= TELEGRAM_TEXT_LIMIT:
         return text
 
@@ -333,8 +332,7 @@ def _build_data_pack(
             skip = False
         if not skip:
             compact.append(line)
-    text = "
-".join(compact)
+    text = "\n".join(compact)
     if len(text) <= TELEGRAM_TEXT_LIMIT:
         return text
 
@@ -351,24 +349,17 @@ def _build_data_pack(
         return source[:start] + source[end:]
 
     for header in ("[직전 판정 대비 변화]", "[금융여건 / 외부참고]"):
-        if len("
-".join(compact)) <= TELEGRAM_TEXT_LIMIT:
+        if len("\n".join(compact)) <= TELEGRAM_TEXT_LIMIT:
             break
         compact = drop_section(compact, header)
-    text = "
-".join(compact)
+    text = "\n".join(compact)
     if len(text) <= TELEGRAM_TEXT_LIMIT:
         return text
 
-    suffix = f"
-
-[LLM 분석]
-{LLM_COPY_PROMPT}"
+    suffix = f"\n\n[LLM 분석]\n{LLM_COPY_PROMPT}"
     budget = TELEGRAM_TEXT_LIMIT - len(suffix) - 2
-    head = text[:budget].rsplit("
-", 1)[0]
-    return head + "
-…" + suffix
+    head = text[:budget].rsplit("\n", 1)[0]
+    return head + "\n…" + suffix
 
 
 def build_success(
@@ -436,7 +427,4 @@ def build_partial(
 
 
 def build_failure(step: str, error: str) -> str:
-    return f"❌ RiskRadar 데이터 업데이트 실패
-
-단계: {step}
-오류: {_shorten(error, 500)}"
+    return f"❌ RiskRadar 데이터 업데이트 실패\n\n단계: {step}\n오류: {_shorten(error, 500)}"
